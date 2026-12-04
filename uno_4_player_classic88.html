@@ -1,0 +1,2364 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>UNO! 4-PLAYER CLASSIC</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+JP:wght@500;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --uno-red: #e52521;
+      --uno-blue: #0066b3;
+      --uno-green: #28a745;
+      --uno-yellow: #f7c600;
+      --uno-black: #17171c;
+      --bg-dark: #0b1120;
+      --panel-bg: rgba(15, 23, 42, 0.9);
+      --panel-border: rgba(255, 255, 255, 0.16);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      min-height: 100dvh;
+      width: 100%;
+      max-width: 100%;
+      font-family: 'Noto Sans JP', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-dark);
+      background-image:
+        radial-gradient(circle at 50% 42%, #1e293b 0%, #0f172a 58%, #060a14 100%);
+      color: #f8fafc;
+      overflow-x: hidden;
+      user-select: none;
+    }
+
+    .font-uno {
+      font-family: 'Fredoka', 'Noto Sans JP', sans-serif;
+      font-weight: 700;
+    }
+
+    /* ==================== 全体レイアウト ==================== */
+    .app-shell {
+      min-height: 100dvh;
+      width: 100%;
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 8px 8px 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      overflow-x: hidden;
+    }
+
+    /* ==================== ヘッダー ==================== */
+    .top-header {
+      width: 100%;
+      min-width: 0;
+      background: rgba(9, 14, 28, 0.92);
+      border: 1px solid var(--panel-border);
+      border-radius: 14px;
+      padding: 8px 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .brand-badge {
+      background: var(--uno-red);
+      color: var(--uno-yellow);
+      border: 2px solid var(--uno-yellow);
+      border-radius: 10px;
+      padding: 3px 8px;
+      font-size: 16px;
+      line-height: 1;
+      text-shadow: 0 2px 0 #000;
+      transform: rotate(-4deg);
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.45);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 14px;
+      letter-spacing: 0.02em;
+      color: #fff;
+      line-height: 1.15;
+    }
+
+    .brand-sub {
+      font-size: 10px;
+      color: #94a3b8;
+      font-weight: 700;
+    }
+
+    .controls-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .diff-switcher {
+      display: inline-flex;
+      background: #060a14;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 10px;
+      padding: 2px;
+    }
+
+    .diff-btn {
+      border: none;
+      background: transparent;
+      color: #cbd5e1;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 8px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .diff-btn.active {
+      background: var(--uno-yellow);
+      color: #090d16;
+      box-shadow: 0 2px 6px rgba(247, 198, 0, 0.4);
+    }
+
+    .ctrl-btn {
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: #1e293b;
+      color: #f1f5f9;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 5px 8px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.15s ease;
+    }
+
+    .ctrl-btn:hover {
+      background: #334155;
+    }
+
+    .ctrl-btn.stack-on {
+      background: rgba(16, 185, 129, 0.22);
+      border-color: #34d399;
+      color: #a7f3d0;
+    }
+
+    .ctrl-btn.danger-btn {
+      background: var(--uno-red);
+      border-color: rgba(255, 255, 255, 0.35);
+      color: #fff;
+    }
+
+    .ctrl-btn.danger-btn:hover {
+      background: #c81e1a;
+    }
+
+    /* ==================== テーブル領域 ==================== */
+    .table-grid {
+      flex: 1;
+      width: 100%;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .top-seat-row {
+      width: 100%;
+      min-width: 0;
+      display: flex;
+      justify-content: center;
+    }
+
+    .middle-arena {
+      width: 100%;
+      min-width: 0;
+      display: grid;
+      grid-template-columns: minmax(175px, 230px) minmax(0, 1fr) minmax(175px, 230px);
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* スマホ画面(780px以下)ではCPU3人を上部3列均等グリッドに配置して右見切れを完全防止 */
+    @media (max-width: 780px) {
+      .table-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-template-rows: auto auto auto;
+        gap: 6px;
+        align-items: stretch;
+      }
+      .top-seat-row {
+        grid-column: 2 / 3;
+        grid-row: 1 / 2;
+      }
+      .middle-arena {
+        display: contents;
+      }
+      .left-seat-wrap {
+        grid-column: 1 / 2;
+        grid-row: 1 / 2;
+        min-width: 0;
+      }
+      .right-seat-wrap {
+        grid-column: 3 / 4;
+        grid-row: 1 / 2;
+        min-width: 0;
+      }
+      .center-field-wrap {
+        grid-column: 1 / -1;
+        grid-row: 2 / 3;
+        min-width: 0;
+      }
+      .player-area {
+        grid-column: 1 / -1;
+        grid-row: 3 / 4;
+        min-width: 0;
+      }
+    }
+
+    /* ==================== CPUパネル ==================== */
+    .cpu-panel {
+      width: 100%;
+      min-width: 0;
+      max-width: 390px;
+      height: 100%;
+      background: var(--panel-bg);
+      border: 2px solid var(--panel-border);
+      border-radius: 14px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cpu-panel.turn-active {
+      border-color: var(--uno-yellow);
+      box-shadow: 0 0 0 2px rgba(247, 198, 0, 0.35), 0 0 20px rgba(247, 198, 0, 0.45);
+    }
+
+    .cpu-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .cpu-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      flex-shrink: 0;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      background: rgba(30, 41, 59, 0.9);
+    }
+
+    .cpu-meta {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .cpu-name-row {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+
+    .cpu-name {
+      font-size: 12px;
+      font-weight: 900;
+      color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .cpu-uno-tag {
+      background: var(--uno-red);
+      color: var(--uno-yellow);
+      border: 1px solid #fff;
+      border-radius: 5px;
+      padding: 0 4px;
+      font-size: 9px;
+      line-height: 1.35;
+    }
+
+    .cpu-quote {
+      font-size: 10px;
+      color: #cbd5e1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 1px;
+    }
+
+    .mini-fan {
+      display: flex;
+      align-items: center;
+      height: 15px;
+      margin-top: 3px;
+      overflow: hidden;
+    }
+
+    .mini-card-back {
+      width: 9px;
+      height: 14px;
+      border-radius: 2px;
+      background: linear-gradient(135deg, #e52521 0%, #991b1b 100%);
+      border: 1px solid #fff;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+      flex-shrink: 0;
+    }
+
+    .mini-card-back + .mini-card-back {
+      margin-left: -4px;
+    }
+
+    .cpu-right-badges {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    /* ひと目でわかる残枚数特大バッジ */
+    .count-badge {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 2px;
+      padding: 4px 8px;
+      border-radius: 10px;
+      background: #060a14;
+      border: 2px solid #475569;
+      color: #fff;
+      transition: all 0.2s ease;
+    }
+
+    .count-badge .lbl {
+      font-size: 10px;
+      font-weight: 800;
+      color: #cbd5e1;
+    }
+
+    .count-badge .num {
+      font-size: 22px;
+      line-height: 1;
+      color: #fff;
+    }
+
+    @media (max-width: 780px) {
+      .cpu-panel {
+        flex-direction: column;
+        align-items: stretch;
+        justify-content: space-between;
+        padding: 6px 6px;
+        gap: 5px;
+        border-radius: 12px;
+      }
+      .cpu-info {
+        gap: 5px;
+        align-items: flex-start;
+      }
+      .cpu-avatar {
+        width: 24px;
+        height: 24px;
+        font-size: 13px;
+        border-width: 1.5px;
+      }
+      .cpu-name {
+        font-size: 10px;
+      }
+      .cpu-quote {
+        white-space: normal;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        font-size: 9px;
+        line-height: 1.25;
+      }
+      .mini-fan {
+        height: 12px;
+        margin-top: 2px;
+      }
+      .mini-card-back {
+        width: 7px;
+        height: 11px;
+      }
+      .cpu-right-badges {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+      }
+      .count-badge {
+        flex: 1;
+        justify-content: center;
+        padding: 3px 4px;
+      }
+      .count-badge .num {
+        font-size: 18px;
+      }
+      .count-badge .lbl {
+        font-size: 9px;
+      }
+    }
+
+    .count-badge.warn-low {
+      background: rgba(245, 158, 11, 0.22);
+      border-color: var(--uno-yellow);
+    }
+
+    .count-badge.warn-low .num {
+      color: var(--uno-yellow);
+    }
+
+    .count-badge.danger-one {
+      background: var(--uno-red);
+      border-color: var(--uno-yellow);
+      animation: pulseBadge 0.8s infinite;
+    }
+
+    .count-badge.danger-one .num {
+      color: var(--uno-yellow);
+      text-shadow: 0 1.5px 0 #000;
+    }
+
+    .count-badge.danger-one .lbl {
+      color: #fff;
+    }
+
+    @keyframes pulseBadge {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(229, 37, 33, 0.7); }
+      50% { transform: scale(1.04); box-shadow: 0 0 12px 2px rgba(247, 198, 0, 0.65); }
+    }
+
+    .catch-btn {
+      border: 1.5px solid #fff;
+      background: var(--uno-yellow);
+      color: #090d16;
+      font-size: 10px;
+      font-weight: 900;
+      padding: 3px 6px;
+      border-radius: 7px;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.5);
+      animation: pulseBadge 0.7s infinite;
+    }
+
+    /* ==================== 中央フィールド ==================== */
+    .center-field {
+      width: 100%;
+      min-width: 0;
+      background: radial-gradient(circle at center, rgba(30, 41, 59, 0.85) 0%, rgba(15, 23, 42, 0.92) 100%);
+      border: 2px solid rgba(255, 255, 255, 0.16);
+      border-radius: 20px;
+      padding: 10px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.55), 0 10px 25px rgba(0, 0, 0, 0.45);
+      position: relative;
+    }
+
+    .center-top-indicators {
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .dir-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(6, 10, 20, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 11px;
+      font-weight: 800;
+      color: #e2e8f0;
+    }
+
+    .dir-arrow {
+      font-size: 15px;
+      color: var(--uno-yellow);
+      display: inline-block;
+      transition: transform 0.35s ease;
+    }
+
+    .active-color-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(6, 10, 20, 0.85);
+      border: 1.5px solid rgba(255, 255, 255, 0.3);
+      border-radius: 999px;
+      padding: 3px 11px;
+      font-size: 11px;
+      font-weight: 900;
+    }
+
+    .color-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 1.5px solid #fff;
+    }
+
+    .piles-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      padding: 2px 0;
+    }
+
+    .pile-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      position: relative;
+    }
+
+    .pile-caption {
+      font-size: 10px;
+      font-weight: 800;
+      color: #94a3b8;
+    }
+
+    .stack-penalty-badge {
+      position: absolute;
+      top: -8px;
+      right: -10px;
+      z-index: 10;
+      background: var(--uno-red);
+      color: var(--uno-yellow);
+      border: 2px solid #fff;
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 12px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.65);
+      animation: pulseBadge 0.8s infinite;
+    }
+
+    .status-banner {
+      width: 100%;
+      min-width: 0;
+      background: rgba(6, 10, 20, 0.88);
+      border: 1px solid rgba(247, 198, 0, 0.35);
+      border-radius: 10px;
+      padding: 7px 10px;
+      text-align: center;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #f8fafc;
+      line-height: 1.4;
+      white-space: normal;
+      word-break: break-word;
+      overflow-wrap: anywhere;
+      min-height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* ==================== UNO カードデザイン ==================== */
+    .uno-card {
+      width: 64px;
+      height: 94px;
+      border-radius: 10px;
+      background: #17171c;
+      border: 3px solid #ffffff;
+      box-shadow: 0 5px 12px rgba(0, 0, 0, 0.55);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      overflow: hidden;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+    }
+
+    @media (max-width: 520px) {
+      .uno-card {
+        width: 52px;
+        height: 78px;
+        border-width: 2px;
+        border-radius: 8px;
+      }
+    }
+
+    .uno-card.bg-red { background: var(--uno-red); }
+    .uno-card.bg-blue { background: var(--uno-blue); }
+    .uno-card.bg-green { background: var(--uno-green); }
+    .uno-card.bg-yellow { background: var(--uno-yellow); }
+    .uno-card.bg-wild {
+      background: conic-gradient(
+        from 45deg,
+        var(--uno-red) 0deg 90deg,
+        var(--uno-blue) 90deg 180deg,
+        var(--uno-yellow) 180deg 270deg,
+        var(--uno-green) 270deg 360deg
+      );
+    }
+
+    .uno-card-oval {
+      width: 82%;
+      height: 66%;
+      background: #ffffff;
+      border-radius: 50%;
+      transform: rotate(-24deg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.22);
+    }
+
+    .uno-card-center {
+      transform: rotate(24deg);
+      font-size: 24px;
+      line-height: 1;
+      text-shadow: 0 1.5px 0 rgba(0, 0, 0, 0.25);
+    }
+
+    @media (max-width: 520px) {
+      .uno-card-center { font-size: 18px; }
+      .uno-corner { font-size: 10px; }
+    }
+
+    .txt-red { color: var(--uno-red); }
+    .txt-blue { color: var(--uno-blue); }
+    .txt-green { color: var(--uno-green); }
+    .txt-yellow { color: #d99b00; }
+    .txt-wild { color: #17171c; }
+
+    .uno-corner {
+      position: absolute;
+      font-size: 11px;
+      line-height: 1;
+      color: #ffffff;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+    }
+
+    .uno-corner.tl { top: 4px; left: 5px; }
+    .uno-corner.br { bottom: 4px; right: 5px; transform: rotate(180deg); }
+
+    /* 山札（裏面） */
+    .uno-deck-card {
+      background: radial-gradient(circle at center, #27272f 0%, #0f0f13 100%);
+      cursor: pointer;
+    }
+
+    .uno-deck-card.deck-playable {
+      box-shadow: 0 0 0 3px var(--uno-yellow), 0 0 18px rgba(247, 198, 0, 0.7);
+      transform: translateY(-2px);
+    }
+
+    .uno-deck-card.deck-playable:hover {
+      transform: translateY(-5px) scale(1.03);
+    }
+
+    .uno-deck-oval {
+      width: 82%;
+      height: 62%;
+      background: var(--uno-red);
+      border-radius: 50%;
+      transform: rotate(-24deg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid var(--uno-yellow);
+    }
+
+    .uno-deck-logo {
+      transform: rotate(24deg);
+      color: var(--uno-yellow);
+      font-size: 16px;
+      text-shadow: 0 2px 0 #000;
+    }
+
+    /* ==================== 自分の手札エリア ==================== */
+    .player-area {
+      width: 100%;
+      min-width: 0;
+      background: rgba(9, 14, 28, 0.94);
+      border: 2px solid var(--panel-border);
+      border-radius: 16px;
+      padding: 8px 10px 10px;
+      box-shadow: 0 -4px 22px rgba(0, 0, 0, 0.5);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+      overflow: hidden;
+    }
+
+    .player-area.turn-active {
+      border-color: var(--uno-yellow);
+      box-shadow: 0 0 0 2px rgba(247, 198, 0, 0.35), 0 0 24px rgba(247, 198, 0, 0.4);
+    }
+
+    .player-header {
+      width: 100%;
+      min-width: 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .player-id-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      flex-wrap: wrap;
+    }
+
+    .player-count-pill {
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--uno-yellow);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+    }
+
+    .drawn-choice-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(247, 198, 0, 0.16);
+      border: 1.5px solid var(--uno-yellow);
+      padding: 4px 9px;
+      border-radius: 10px;
+    }
+
+    .drawn-choice-bar span {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--uno-yellow);
+    }
+
+    .uno-shout-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .uno-urgent-hint {
+      font-size: 12px;
+      font-weight: 900;
+      color: var(--uno-yellow);
+      animation: bounceHint 0.65s infinite alternate;
+    }
+
+    @keyframes bounceHint {
+      from { transform: translateX(0); }
+      to { transform: translateX(4px); }
+    }
+
+    .uno-shout-btn {
+      background: linear-gradient(180deg, #ef4444 0%, #991b1b 100%);
+      color: var(--uno-yellow);
+      border: 2px solid var(--uno-yellow);
+      border-radius: 11px;
+      padding: 4px 13px;
+      font-size: 15px;
+      letter-spacing: 0.04em;
+      text-shadow: 0 2px 0 #000;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    .uno-shout-btn:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+    }
+
+    .uno-shout-btn.urgent-active {
+      animation: unoBtnSuperPulse 0.65s infinite;
+    }
+
+    @keyframes unoBtnSuperPulse {
+      0%, 100% {
+        transform: scale(1);
+        box-shadow: 0 0 0 0 rgba(229, 37, 33, 0.9), 0 0 18px rgba(247, 198, 0, 0.8);
+      }
+      50% {
+        transform: scale(1.12);
+        box-shadow: 0 0 0 12px rgba(247, 198, 0, 0), 0 0 28px rgba(247, 198, 0, 1);
+      }
+    }
+
+    .hand-scroll-row {
+      width: 100%;
+      min-width: 0;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 5px;
+      padding: 10px 4px 4px;
+      min-height: 104px;
+    }
+
+    @media (max-width: 520px) {
+      .hand-scroll-row {
+        flex-wrap: nowrap;
+        justify-content: flex-start;
+        overflow-x: auto;
+        overflow-y: visible;
+        -webkit-overflow-scrolling: touch;
+        padding: 10px 6px 6px;
+        gap: 0;
+        min-height: 92px;
+      }
+      .hand-scroll-row::-webkit-scrollbar {
+        height: 4px;
+      }
+      .hand-scroll-row::-webkit-scrollbar-thumb {
+        background: rgba(247, 198, 0, 0.45);
+        border-radius: 999px;
+      }
+      .hand-scroll-row .hand-card-btn + .hand-card-btn {
+        margin-left: var(--card-overlap, 4px);
+      }
+    }
+
+    .hand-card-btn {
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .hand-card-btn.playable {
+      transform: translateY(-7px);
+      box-shadow: 0 0 0 2.5px var(--uno-yellow), 0 8px 14px rgba(0, 0, 0, 0.65);
+      z-index: 2;
+    }
+
+    .hand-card-btn.playable:hover {
+      transform: translateY(-11px) scale(1.03);
+      z-index: 5;
+    }
+
+    .hand-card-btn.unplayable {
+      filter: brightness(0.62) saturate(0.75);
+      cursor: not-allowed;
+    }
+
+    /* ==================== モーダル＆エフェクト ==================== */
+    .hidden {
+      display: none !important;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(3, 7, 18, 0.82);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 380px;
+      background: #0f172a;
+      border: 2px solid var(--uno-yellow);
+      border-radius: 20px;
+      padding: 20px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85);
+    }
+
+    .color-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .color-choice-btn {
+      border: 2.5px solid #fff;
+      border-radius: 14px;
+      padding: 16px 10px;
+      font-size: 16px;
+      font-weight: 900;
+      color: #fff;
+      text-shadow: 0 1.5px 2px rgba(0, 0, 0, 0.65);
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+
+    .color-choice-btn:hover {
+      transform: scale(1.04);
+    }
+
+    .toast-layer {
+      position: fixed;
+      top: 62px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 55;
+      pointer-events: none;
+      width: max-content;
+      max-width: 92vw;
+    }
+
+    .toast-pill {
+      padding: 7px 16px;
+      border-radius: 999px;
+      border: 2px solid var(--uno-yellow);
+      background: rgba(15, 23, 42, 0.96);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 900;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.7);
+      animation: toastPop 0.22s ease-out;
+    }
+
+    @keyframes toastPop {
+      from { opacity: 0; transform: translateY(-8px) scale(0.95); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .celebration-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .flash-screen {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle, rgba(247, 198, 0, 0.55) 0%, rgba(229, 37, 33, 0.45) 55%, rgba(0, 102, 179, 0.35) 100%);
+      animation: flashFade 0.65s ease-out forwards;
+    }
+
+    @keyframes flashFade {
+      0% { opacity: 0.9; }
+      100% { opacity: 0; }
+    }
+
+    .confetti-bit {
+      position: absolute;
+      width: 10px;
+      height: 16px;
+      border-radius: 3px;
+      animation: confettiFall 1.35s cubic-bezier(0.18, 0.85, 0.32, 1) forwards;
+    }
+
+    @keyframes confettiFall {
+      0% { transform: translateY(-20px) rotate(0deg) scale(1); opacity: 1; }
+      100% { transform: translateY(65vh) rotate(600deg) scale(0.6); opacity: 0; }
+    }
+
+    .score-box {
+      background: rgba(6, 10, 20, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 12px;
+      padding: 12px;
+      margin: 14px 0;
+      text-align: left;
+      font-size: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .score-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .modal-actions button, .modal-actions a {
+      flex: 1;
+      padding: 11px 10px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 900;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- UNO宣言時の全画面フラッシュ＆紙吹雪レイヤー -->
+  <div id="celebrationLayer" class="celebration-layer"></div>
+
+  <!-- イベント通知トースト -->
+  <div id="toastLayer" class="toast-layer"></div>
+
+  <div class="app-shell">
+    <!-- ==================== 1. コンパクトヘッダー ==================== -->
+    <header class="top-header">
+      <div class="brand-group">
+        <div class="brand-badge font-uno">UNO!</div>
+        <div>
+          <h1 class="brand-title font-uno">UNO! 4-PLAYER CLASSIC</h1>
+          <div class="brand-sub">公式108枚デッキ・4人対戦</div>
+        </div>
+      </div>
+
+      <div class="controls-group">
+        <!-- CPU難易度セレクター -->
+        <div class="diff-switcher" role="group" aria-label="CPU難易度">
+          <button id="diff_easy" type="button" class="diff-btn" onclick="setDifficulty('easy')">初級</button>
+          <button id="diff_normal" type="button" class="diff-btn active" onclick="setDifficulty('normal')">中級</button>
+          <button id="diff_hard" type="button" class="diff-btn" onclick="setDifficulty('hard')">上級</button>
+        </div>
+
+        <!-- ドロー累積 ON/OFF -->
+        <button id="stackBtn" type="button" class="ctrl-btn stack-on" onclick="toggleStacking()">
+          ドロー累積: <span id="stackText" class="font-uno">ON</span>
+        </button>
+
+        <!-- 効果音 ON/OFF -->
+        <button id="soundBtn" type="button" class="ctrl-btn" onclick="toggleSound()">
+          効果音: <span id="soundText" class="font-uno">ON</span>
+        </button>
+
+        <!-- 新規ゲーム -->
+        <button type="button" class="ctrl-btn danger-btn" onclick="startNewGame()">
+          新規ゲーム
+        </button>
+      </div>
+    </header>
+
+    <!-- ==================== 2. 4人囲みテーブル ==================== -->
+    <main class="table-grid">
+
+      <!-- 上席: CPU 2 (LEO) -->
+      <div class="top-seat-row">
+        <div id="seat_2" class="cpu-panel">
+          <div class="cpu-info">
+            <div class="cpu-avatar">🎧</div>
+            <div class="cpu-meta">
+              <div class="cpu-name-row">
+                <span class="cpu-name">CPU2・LEO</span>
+                <span id="unoTag_2" class="cpu-uno-tag font-uno hidden">UNO!</span>
+              </div>
+              <div id="quote_2" class="cpu-quote">「リズム良く攻めていくよ！」</div>
+              <div id="fan_2" class="mini-fan"></div>
+            </div>
+          </div>
+          <div class="cpu-right-badges">
+            <div id="badge_2" class="count-badge">
+              <span class="lbl">残り</span>
+              <span id="count_2" class="num font-uno">7</span>
+              <span id="unit_2" class="lbl">枚</span>
+            </div>
+            <button id="catch_2" type="button" class="catch-btn hidden" onclick="catchCpuUno(2)">指摘！(+2)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 中段: 左(CPU1 MIA) ・ 中央(山札＆捨て札) ・ 右(CPU3 REX) -->
+      <div class="middle-arena">
+
+        <!-- 左席: CPU 1 (MIA) -->
+        <div class="left-seat-wrap">
+          <div id="seat_1" class="cpu-panel">
+            <div class="cpu-info">
+              <div class="cpu-avatar">🦊</div>
+              <div class="cpu-meta">
+                <div class="cpu-name-row">
+                  <span class="cpu-name">CPU1・MIA</span>
+                  <span id="unoTag_1" class="cpu-uno-tag font-uno hidden">UNO!</span>
+                </div>
+                <div id="quote_1" class="cpu-quote">「バランス良くいくよ！」</div>
+                <div id="fan_1" class="mini-fan"></div>
+              </div>
+            </div>
+            <div class="cpu-right-badges">
+              <div id="badge_1" class="count-badge">
+                <span class="lbl">残り</span>
+                <span id="count_1" class="num font-uno">7</span>
+                <span id="unit_1" class="lbl">枚</span>
+              </div>
+              <button id="catch_1" type="button" class="catch-btn hidden" onclick="catchCpuUno(1)">指摘！(+2)</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 中央フィールド -->
+        <div class="center-field-wrap">
+          <div class="center-field">
+            <div class="center-top-indicators">
+              <div class="dir-pill">
+                <span id="dirArrow" class="dir-arrow">↻</span>
+                <span id="dirText">時計回り</span>
+              </div>
+              <div class="active-color-pill">
+                <span id="activeColorDot" class="color-dot" style="background:#e52521;"></span>
+                <span>現在の色: <strong id="activeColorText">赤</strong></span>
+              </div>
+            </div>
+
+            <div class="piles-row">
+              <!-- 山札 -->
+              <div class="pile-wrapper">
+                <span id="penaltyBadge" class="stack-penalty-badge font-uno hidden">+2</span>
+                <div id="drawDeckCard" class="uno-card uno-deck-card" onclick="handlePlayerDrawClick()" title="山札からカードを引く">
+                  <div class="uno-deck-oval">
+                    <span class="uno-deck-logo font-uno">UNO</span>
+                  </div>
+                </div>
+                <span class="pile-caption">山札 (<span id="deckCountText">80</span>枚)</span>
+              </div>
+
+              <!-- 捨て札 -->
+              <div class="pile-wrapper">
+                <div id="discardPileSlot"></div>
+                <span class="pile-caption">場札</span>
+              </div>
+            </div>
+
+            <div id="statusBanner" class="status-banner">
+              あなたのターンです！出せるカードを選んでください
+            </div>
+          </div>
+        </div>
+
+        <!-- 右席: CPU 3 (REX) -->
+        <div class="right-seat-wrap">
+          <div id="seat_3" class="cpu-panel">
+            <div class="cpu-info">
+              <div class="cpu-avatar">🦁</div>
+              <div class="cpu-meta">
+                <div class="cpu-name-row">
+                  <span class="cpu-name">CPU3・REX</span>
+                  <span id="unoTag_3" class="cpu-uno-tag font-uno hidden">UNO!</span>
+                </div>
+                <div id="quote_3" class="cpu-quote">「ワイルドの使いどころだ。」</div>
+                <div id="fan_3" class="mini-fan"></div>
+              </div>
+            </div>
+            <div class="cpu-right-badges">
+              <div id="badge_3" class="count-badge">
+                <span class="lbl">残り</span>
+                <span id="count_3" class="num font-uno">7</span>
+                <span id="unit_3" class="lbl">枚</span>
+              </div>
+              <button id="catch_3" type="button" class="catch-btn hidden" onclick="catchCpuUno(3)">指摘！(+2)</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- 下席: あなた (YOU) -->
+      <section id="seat_0" class="player-area">
+        <div class="player-header">
+          <div class="player-id-group">
+            <span style="font-size:18px;">👑</span>
+            <strong style="font-size:13px;">あなた (YOU)</strong>
+            <span class="player-count-pill font-uno">残り <span id="playerCountText">7</span> 枚</span>
+            <span id="playerUnoDeclared" class="uno-declared-pill font-uno hidden">UNO宣言済！</span>
+          </div>
+
+          <!-- 引いたカードが出せる時の選択バー -->
+          <div id="drawnChoiceBar" class="drawn-choice-bar hidden">
+            <span>引いたカードが出せます！</span>
+            <button type="button" class="ctrl-btn" style="background:#28a745;border-color:#fff;" onclick="playDrawnCard()">そのまま出す</button>
+            <button type="button" class="ctrl-btn" onclick="passDrawnCard()">パス</button>
+          </div>
+
+          <!-- UNO! 宣言ボタン -->
+          <div class="uno-shout-group">
+            <span id="unoUrgentHint" class="uno-urgent-hint hidden">今すぐ押せ！▶</span>
+            <button id="unoShoutBtn" type="button" class="uno-shout-btn font-uno" onclick="playerShoutUno()" disabled>
+              UNO!
+            </button>
+          </div>
+        </div>
+
+        <div id="playerHandRow" class="hand-scroll-row"></div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ==================== ワイルド4色選択モーダル ==================== -->
+  <div id="colorPickerModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="font-uno" style="font-size:12px;color:#f7c600;letter-spacing:0.12em;">WILD COLOR</div>
+      <h2 style="font-size:18px;font-weight:900;margin-top:4px;">場に出す色を選択してください</h2>
+      <div class="color-grid">
+        <button type="button" class="color-choice-btn" style="background:#e52521;" onclick="chooseWildColor('red')">赤 (RED)</button>
+        <button type="button" class="color-choice-btn" style="background:#0066b3;" onclick="chooseWildColor('blue')">青 (BLUE)</button>
+        <button type="button" class="color-choice-btn" style="background:#28a745;" onclick="chooseWildColor('green')">緑 (GREEN)</button>
+        <button type="button" class="color-choice-btn" style="background:#eab308;color:#090d16;text-shadow:none;" onclick="chooseWildColor('yellow')">黄 (YELLOW)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 決着リザルトモーダル ==================== -->
+  <div id="resultModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div id="resultBadge" class="font-uno" style="font-size:12px;color:#f7c600;letter-spacing:0.15em;">ROUND CLEAR</div>
+      <h2 id="resultTitle" style="font-size:24px;font-weight:900;margin-top:4px;">あなたの勝利！🎉</h2>
+      <p id="resultSub" style="font-size:12px;color:#cbd5e1;margin-top:4px;">一番最初に手札をすべて出し切りました！</p>
+
+      <div id="resultScoreList" class="score-box"></div>
+
+      <div class="modal-actions">
+        <button type="button" class="ctrl-btn" style="background:#f7c600;color:#090d16;border-color:#fff;" onclick="startNewGame()">
+          もう一度遊ぶ
+        </button>
+        <a id="shareXLink" href="#" target="_blank" rel="noopener noreferrer" class="ctrl-btn danger-btn">
+          結果をXでポスト
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 定数・デッキ・難易度設定
+    // =========================================================================
+    const COLORS = ['red', 'blue', 'green', 'yellow'];
+    const COLOR_META = {
+      red:    { label: '赤', hex: '#e52521', bgClass: 'bg-red',    txtClass: 'txt-red' },
+      blue:   { label: '青', hex: '#0066b3', bgClass: 'bg-blue',   txtClass: 'txt-blue' },
+      green:  { label: '緑', hex: '#28a745', bgClass: 'bg-green',  txtClass: 'txt-green' },
+      yellow: { label: '黄', hex: '#f7c600', bgClass: 'bg-yellow', txtClass: 'txt-yellow' },
+      wild:   { label: 'ワイルド', hex: '#17171c', bgClass: 'bg-wild', txtClass: 'txt-wild' }
+    };
+
+    const DIFFICULTY_CFG = {
+      easy: {
+        label: '初級',
+        forgetUnoProb: 0.55,
+        catchDelayMs: 4200,
+        catchProb: 0.45
+      },
+      normal: {
+        label: '中級',
+        forgetUnoProb: 0.20,
+        catchDelayMs: 2600,
+        catchProb: 0.80
+      },
+      hard: {
+        label: '上級',
+        forgetUnoProb: 0.0,
+        catchDelayMs: 1500,
+        catchProb: 1.0
+      }
+    };
+
+    const CPU_TEMPLATES = [
+      { id: 0, name: 'あなた (YOU)', isHuman: true },
+      {
+        id: 1,
+        name: 'CPU1・MIA',
+        isHuman: false,
+        quotes: {
+          play: ['「このカードで流れを変えるよ！」', '「いい色に変えさせてもらうね！」'],
+          draw: ['「うーん、山札から1枚引くね。」', '「今は温存しておこうかな。」'],
+          uno: ['「UNO！あと1枚だよ！」'],
+          caught: ['「あっ！UNOって言うの忘れてた〜！」']
+        }
+      },
+      {
+        id: 2,
+        name: 'CPU2・LEO',
+        isHuman: false,
+        quotes: {
+          play: ['「リズム良く攻めていくよ！」', '「どうだ、この一手！」'],
+          draw: ['「ちょっと補給タイムだね。」', '「次のターンで決めるよ！」'],
+          uno: ['「UNO！リーチだぜ！」'],
+          caught: ['「しまった！指摘されちゃった！」']
+        }
+      },
+      {
+        id: 3,
+        name: 'CPU3・REX',
+        isHuman: false,
+        quotes: {
+          play: ['「計画通りのカードだ。」', '「盤面をコントロールさせてもらう。」'],
+          draw: ['「焦らず1枚引いておこう。」', '「好機を待つとしよう。」'],
+          uno: ['「UNO。チェックメイト寸前だ。」'],
+          caught: ['「ぬかった…宣言を失念していたとは！」']
+        }
+      }
+    ];
+
+    // =========================================================================
+    // ゲーム状態変数
+    // =========================================================================
+    let players = [];
+    let drawPile = [];
+    let discardPile = [];
+    let currentColor = 'red';
+    let direction = 1;            // 1: 時計回り (0->1->2->3), -1: 反時計回り (0->3->2->1)
+    let currentTurn = 0;
+    let pendingDrawCount = 0;
+    let pendingDrawType = null;   // 'draw2' | 'wild4' | null
+
+    let difficulty = 'normal';
+    let stackingEnabled = true;
+    let soundEnabled = true;
+    let roundEnded = false;
+    let isBusy = false;
+
+    let pendingWildCard = null;
+    let drawnPlayableCard = null;
+    let turnTimer = null;
+    let playerUnoTimer = null;
+
+    // =========================================================================
+    // Web Audio API サウンド合成（派手なUNOファンファーレ付き）
+    // =========================================================================
+    let audioCtx = null;
+
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function playCardPlaySound() {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(340, now);
+        osc.frequency.exponentialRampToValueAtTime(140, now + 0.075);
+        gain.gain.setValueAtTime(0.22, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.085);
+      } catch (e) {}
+    }
+
+    function playDrawSound() {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(220, now);
+        osc.frequency.exponentialRampToValueAtTime(420, now + 0.08);
+        gain.gain.setValueAtTime(0.16, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.085);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.09);
+      } catch (e) {}
+    }
+
+    function playActionShockSound() {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        [240, 180].forEach((freq, i) => {
+          const t = now + i * 0.07;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(freq, t);
+          gain.gain.setValueAtTime(0.16, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.13);
+        });
+      } catch (e) {}
+    }
+
+    /**
+     * 残り1枚「UNO!」宣言時のド派手ファンファーレ
+     * サブベースキック + デュアルブラス + メジャーコードスウェル + 高音アルペジオ
+     */
+    function playGrandUnoFanfare() {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+
+        // 1. サブベース・インパクト
+        const sub = ctx.createOscillator();
+        const subGain = ctx.createGain();
+        sub.type = 'sine';
+        sub.frequency.setValueAtTime(140, now);
+        sub.frequency.exponentialRampToValueAtTime(55, now + 0.36);
+        subGain.gain.setValueAtTime(0.45, now);
+        subGain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+        sub.connect(subGain);
+        subGain.connect(ctx.destination);
+        sub.start(now);
+        sub.stop(now + 0.4);
+
+        // 2. ブラスファンファーレ (C5 -> E5 -> G5 -> C6)
+        const brassSeq = [
+          { f: 523.25, t: 0.00, d: 0.14 },
+          { f: 659.25, t: 0.08, d: 0.14 },
+          { f: 783.99, t: 0.16, d: 0.16 },
+          { f: 1046.5, t: 0.24, d: 0.56 }
+        ];
+        brassSeq.forEach(n => {
+          const start = now + n.t;
+          [-7, 7].forEach(detune => {
+            const osc = ctx.createOscillator();
+            const filter = ctx.createBiquadFilter();
+            const gain = ctx.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(n.f, start);
+            osc.detune.setValueAtTime(detune, start);
+
+            filter.type = 'lowpass';
+            filter.frequency.setValueAtTime(1400, start);
+            filter.frequency.exponentialRampToValueAtTime(4800, start + 0.05);
+
+            gain.gain.setValueAtTime(0.001, start);
+            gain.gain.linearRampToValueAtTime(0.16, start + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, start + n.d);
+
+            osc.connect(filter);
+            filter.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(start);
+            osc.stop(start + n.d + 0.02);
+          });
+        });
+
+        // 3. メジャー7thコード・スウェル
+        [523.25, 659.25, 783.99, 987.77].forEach(freq => {
+          const start = now + 0.24;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, start);
+          gain.gain.setValueAtTime(0.001, start);
+          gain.gain.linearRampToValueAtTime(0.11, start + 0.04);
+          gain.gain.exponentialRampToValueAtTime(0.001, start + 0.62);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(start);
+          osc.stop(start + 0.65);
+        });
+
+        // 4. キラキラ上昇アルペジオ
+        [1046.5, 1318.5, 1568.0, 2093.0, 2637.0].forEach((freq, idx) => {
+          const start = now + 0.28 + idx * 0.055;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, start);
+          gain.gain.setValueAtTime(0.14, start);
+          gain.gain.exponentialRampToValueAtTime(0.001, start + 0.22);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(start);
+          osc.stop(start + 0.24);
+        });
+      } catch (e) {}
+    }
+
+    function playWinOrLoseSound(isWin) {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const seq = isWin ? [523.25, 659.25, 783.99, 1046.5] : [392.0, 349.23, 329.63, 261.63];
+        seq.forEach((f, idx) => {
+          const t = ctx.currentTime + idx * 0.1;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(f, t);
+          gain.gain.setValueAtTime(0.2, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.3);
+        });
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // 公式108枚デッキ生成＆シャッフル
+    // =========================================================================
+    function createOfficial108Deck() {
+      const deck = [];
+      let uid = 1;
+
+      for (const color of COLORS) {
+        // 0: 各色1枚
+        deck.push({ id: `c_${uid++}`, color, type: 'number', value: 0, label: '0', points: 0 });
+        // 1〜9: 各色2枚ずつ
+        for (let n = 1; n <= 9; n++) {
+          deck.push({ id: `c_${uid++}`, color, type: 'number', value: n, label: String(n), points: n });
+          deck.push({ id: `c_${uid++}`, color, type: 'number', value: n, label: String(n), points: n });
+        }
+        // スキップ・リバース・ドロー2: 各色2枚ずつ
+        for (let i = 0; i < 2; i++) {
+          deck.push({ id: `c_${uid++}`, color, type: 'skip', value: 'skip', label: '⊘', points: 20 });
+          deck.push({ id: `c_${uid++}`, color, type: 'reverse', value: 'reverse', label: '⇄', points: 20 });
+          deck.push({ id: `c_${uid++}`, color, type: 'draw2', value: 'draw2', label: '+2', points: 20 });
+        }
+      }
+
+      // ワイルド & ワイルドドロー4: 各4枚ずつ
+      for (let i = 0; i < 4; i++) {
+        deck.push({ id: `c_${uid++}`, color: 'wild', type: 'wild', value: 'wild', label: 'WILD', points: 50 });
+        deck.push({ id: `c_${uid++}`, color: 'wild', type: 'wild4', value: 'wild4', label: '+4', points: 50 });
+      }
+
+      shuffleArray(deck);
+      return deck;
+    }
+
+    function shuffleArray(arr) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+    }
+
+    function drawFromPile() {
+      if (drawPile.length === 0) {
+        if (discardPile.length <= 1) return null;
+        const topCard = discardPile.pop();
+        drawPile = discardPile.splice(0, discardPile.length);
+        discardPile = [topCard];
+        shuffleArray(drawPile);
+        showToast('山札が尽きたため捨て札をシャッフル補充しました！');
+      }
+      return drawPile.pop() || null;
+    }
+
+    function dealCards(seatIdx, count) {
+      const p = players[seatIdx];
+      for (let i = 0; i < count; i++) {
+        const c = drawFromPile();
+        if (c) p.hand.push(c);
+      }
+      if (p.hand.length > 1) {
+        p.unoDeclared = false;
+        p.unoForgot = false;
+        if (seatIdx === 0 && playerUnoTimer) {
+          clearTimeout(playerUnoTimer);
+          playerUnoTimer = null;
+        }
+      }
+    }
+
+    // =========================================================================
+    // カードプレイ可否ルール判定
+    // =========================================================================
+    function getTopDiscard() {
+      return discardPile[discardPile.length - 1];
+    }
+
+    function canPlayCard(card) {
+      const top = getTopDiscard();
+      if (!top) return true;
+
+      // ドロー累積中（pendingDrawCount > 0）
+      if (pendingDrawCount > 0) {
+        if (!stackingEnabled) return false;
+        if (pendingDrawType === 'draw2') return card.type === 'draw2';
+        if (pendingDrawType === 'wild4') return card.type === 'wild4';
+        return false;
+      }
+
+      // 通常時
+      if (card.color === 'wild') return true;
+      if (card.color === currentColor) return true;
+      if (card.type === 'number' && top.type === 'number' && card.value === top.value) return true;
+      if (card.type !== 'number' && card.type === top.type) return true;
+      return false;
+    }
+
+    function getNextSeat(fromSeat, step = 1) {
+      return (fromSeat + direction * step + 40) % 4;
+    }
+
+    // =========================================================================
+    // ゲーム開始・進行管理
+    // =========================================================================
+    function startNewGame() {
+      if (turnTimer) clearTimeout(turnTimer);
+      if (playerUnoTimer) clearTimeout(playerUnoTimer);
+      closeModal('colorPickerModal');
+      closeModal('resultModal');
+
+      drawPile = createOfficial108Deck();
+      discardPile = [];
+      direction = 1;
+      currentTurn = 0;
+      pendingDrawCount = 0;
+      pendingDrawType = null;
+      roundEnded = false;
+      isBusy = false;
+      pendingWildCard = null;
+      drawnPlayableCard = null;
+
+      players = CPU_TEMPLATES.map(tpl => ({
+        ...tpl,
+        hand: [],
+        unoDeclared: false,
+        unoForgot: false
+      }));
+
+      // 全員に7枚配布
+      for (let i = 0; i < 7; i++) {
+        for (let s = 0; s < 4; s++) {
+          players[s].hand.push(drawPile.pop());
+        }
+      }
+
+      // 最初の場札（数字カードが出るまで引き直す）
+      let firstCard = drawPile.pop();
+      while (firstCard.color === 'wild' || firstCard.type !== 'number') {
+        drawPile.unshift(firstCard);
+        firstCard = drawPile.pop();
+      }
+      discardPile.push(firstCard);
+      currentColor = firstCard.color;
+
+      sortPlayerHand();
+      playCardPlaySound();
+      setStatus('あなたのターンです！出せるカードを選ぶか山札を引いてください');
+      renderAll();
+    }
+
+    function sortPlayerHand() {
+      const colorOrder = { red: 0, blue: 1, green: 2, yellow: 3, wild: 4 };
+      players[0].hand.sort((a, b) => {
+        if (colorOrder[a.color] !== colorOrder[b.color]) {
+          return colorOrder[a.color] - colorOrder[b.color];
+        }
+        return a.points - b.points;
+      });
+    }
+
+    // =========================================================================
+    // プレイヤー操作（座席0）
+    // =========================================================================
+    function handleHandCardClick(cardId) {
+      if (roundEnded || isBusy || currentTurn !== 0 || pendingWildCard || drawnPlayableCard) return;
+
+      const me = players[0];
+      const idx = me.hand.findIndex(c => c.id === cardId);
+      if (idx === -1) return;
+
+      const card = me.hand[idx];
+      if (!canPlayCard(card)) {
+        showToast('そのカードは現在の場に出せません');
+        return;
+      }
+
+      if (card.color === 'wild') {
+        pendingWildCard = card;
+        openModal('colorPickerModal');
+        return;
+      }
+
+      executePlayCard(0, card, card.color);
+    }
+
+    function chooseWildColor(chosenColor) {
+      if (!pendingWildCard) return;
+      const card = pendingWildCard;
+      pendingWildCard = null;
+      closeModal('colorPickerModal');
+      executePlayCard(0, card, chosenColor);
+    }
+
+    function handlePlayerDrawClick() {
+      if (roundEnded || isBusy || currentTurn !== 0 || pendingWildCard || drawnPlayableCard) return;
+
+      // ドロー累積罰則の受け入れ
+      if (pendingDrawCount > 0) {
+        const penalty = pendingDrawCount;
+        pendingDrawCount = 0;
+        pendingDrawType = null;
+        dealCards(0, penalty);
+        sortPlayerHand();
+        playActionShockSound();
+        setStatus(`累積ペナルティでカードを ${penalty} 枚引きました！`);
+        renderAll();
+
+        isBusy = true;
+        turnTimer = setTimeout(() => {
+          isBusy = false;
+          advanceTurn(getNextSeat(0, 1));
+        }, 650);
+        return;
+      }
+
+      // 通常の1枚ドロー
+      const drawn = drawFromPile();
+      if (!drawn) {
+        advanceTurn(getNextSeat(0, 1));
+        return;
+      }
+
+      players[0].hand.push(drawn);
+      if (players[0].hand.length > 1) {
+        players[0].unoDeclared = false;
+        players[0].unoForgot = false;
+      }
+      playDrawSound();
+
+      if (canPlayCard(drawn)) {
+        drawnPlayableCard = drawn;
+        setStatus(`引いたカード（${COLOR_META[drawn.color].label} ${drawn.label}）をそのまま出せます！`);
+        renderAll();
+      } else {
+        sortPlayerHand();
+        setStatus('出せるカードがないためパスしました。');
+        renderAll();
+        isBusy = true;
+        turnTimer = setTimeout(() => {
+          isBusy = false;
+          advanceTurn(getNextSeat(0, 1));
+        }, 550);
+      }
+    }
+
+    function playDrawnCard() {
+      if (!drawnPlayableCard) return;
+      const card = drawnPlayableCard;
+      drawnPlayableCard = null;
+
+      if (card.color === 'wild') {
+        pendingWildCard = card;
+        renderAll();
+        openModal('colorPickerModal');
+        return;
+      }
+
+      executePlayCard(0, card, card.color);
+    }
+
+    function passDrawnCard() {
+      if (!drawnPlayableCard) return;
+      drawnPlayableCard = null;
+      sortPlayerHand();
+      setStatus('パスしました。');
+      renderAll();
+      advanceTurn(getNextSeat(0, 1));
+    }
+
+    // =========================================================================
+    // カードプレイ共通処理＆UNO宣言チェック
+    // =========================================================================
+    function executePlayCard(seatIdx, card, chosenColor) {
+      const player = players[seatIdx];
+      const idx = player.hand.findIndex(c => c.id === card.id);
+      if (idx !== -1) {
+        player.hand.splice(idx, 1);
+      }
+
+      discardPile.push(card);
+      currentColor = chosenColor;
+      if (seatIdx === 0) sortPlayerHand();
+
+      // 手札が0枚になったら即ラウンド勝利！
+      if (player.hand.length === 0) {
+        playCardPlaySound();
+        finishRound(seatIdx);
+        return;
+      }
+
+      // 残り1枚になった時のUNO宣言ロジック
+      if (player.hand.length === 1) {
+        if (player.isHuman) {
+          player.unoDeclared = false;
+          player.unoForgot = true;
+          showToast('⚡残り1枚！今すぐ「UNO!」ボタンを押せ！⚡');
+          startPlayerUnoGraceTimer();
+        } else {
+          const cfg = DIFFICULTY_CFG[difficulty];
+          if (Math.random() < cfg.forgetUnoProb) {
+            player.unoForgot = true;
+            player.unoDeclared = false;
+          } else {
+            player.unoDeclared = true;
+            player.unoForgot = false;
+            playGrandUnoFanfare();
+            sayCpuQuote(seatIdx, 'uno');
+            showToast(`${player.name}：「UNO!!」`);
+          }
+        }
+      }
+
+      // 記号カード効果の適用
+      let step = 1;
+      let statusMsg = `${player.name} が【${COLOR_META[chosenColor].label} ${card.label}】を出しました`;
+
+      if (card.type === 'reverse') {
+        direction *= -1;
+        playActionShockSound();
+        statusMsg += '（リバース！順番が反転！）';
+      } else if (card.type === 'skip') {
+        const skippedSeat = getNextSeat(seatIdx, 1);
+        step = 2;
+        playActionShockSound();
+        statusMsg += `（${players[skippedSeat].name} はスキップ！）`;
+      } else if (card.type === 'draw2') {
+        pendingDrawCount += 2;
+        pendingDrawType = 'draw2';
+        playActionShockSound();
+        if (!stackingEnabled) {
+          const victimSeat = getNextSeat(seatIdx, 1);
+          dealCards(victimSeat, pendingDrawCount);
+          if (victimSeat === 0) sortPlayerHand();
+          statusMsg += `（${players[victimSeat].name} は2枚引いてパス！）`;
+          pendingDrawCount = 0;
+          pendingDrawType = null;
+          step = 2;
+        } else {
+          statusMsg += `（ドロー2累積中！合計 +${pendingDrawCount}枚）`;
+        }
+      } else if (card.type === 'wild4') {
+        pendingDrawCount += 4;
+        pendingDrawType = 'wild4';
+        playActionShockSound();
+        if (!stackingEnabled) {
+          const victimSeat = getNextSeat(seatIdx, 1);
+          dealCards(victimSeat, pendingDrawCount);
+          if (victimSeat === 0) sortPlayerHand();
+          statusMsg += `（${players[victimSeat].name} は4枚引いてパス！）`;
+          pendingDrawCount = 0;
+          pendingDrawType = null;
+          step = 2;
+        } else {
+          statusMsg += `（ドロー4累積中！合計 +${pendingDrawCount}枚）`;
+        }
+      } else {
+        playCardPlaySound();
+      }
+
+      if (!player.isHuman && player.hand.length > 1) {
+        sayCpuQuote(seatIdx, 'play');
+      }
+
+      setStatus(statusMsg);
+      const nextSeat = getNextSeat(seatIdx, step);
+      advanceTurn(nextSeat);
+    }
+
+    function advanceTurn(nextSeat) {
+      if (roundEnded) return;
+
+      // プレイヤーが残り1枚のままUNO宣言を忘れて自分の次ターンが回ってきた場合は即ペナルティ
+      if (nextSeat === 0 && players[0].hand.length === 1 && !players[0].unoDeclared && players[0].unoForgot) {
+        if (playerUnoTimer) {
+          clearTimeout(playerUnoTimer);
+          playerUnoTimer = null;
+        }
+        players[0].unoForgot = false;
+        dealCards(0, 2);
+        sortPlayerHand();
+        playActionShockSound();
+        showToast('UNO言い忘れ！ペナルティで2枚引きました！');
+      }
+
+      currentTurn = nextSeat;
+      renderAll();
+
+      if (currentTurn === 0) {
+        if (pendingDrawCount > 0) {
+          const hasCounter = players[0].hand.some(c => canPlayCard(c));
+          setStatus(
+            hasCounter
+              ? `ドロー累積 +${pendingDrawCount}枚！重ねて返すか山札をタップして引いてください`
+              : `ドロー累積 +${pendingDrawCount}枚！山札をタップしてカードを引いてください`
+          );
+        } else {
+          setStatus('あなたのターンです！出せるカードを選ぶか山札を引いてください');
+        }
+        return;
+      }
+
+      // CPUのターン
+      isBusy = true;
+      renderAll();
+      turnTimer = setTimeout(() => {
+        isBusy = false;
+        executeCpuTurn(currentTurn);
+      }, 650);
+    }
+
+    // =========================================================================
+    // CPU 思考AI（初級 / 中級 / 上級）
+    // =========================================================================
+    function executeCpuTurn(seatIdx) {
+      if (roundEnded || currentTurn !== seatIdx) return;
+      const cpu = players[seatIdx];
+      const playable = cpu.hand.filter(c => canPlayCard(c));
+
+      // 出せるカードがない（または累積ドローを受け入れる）場合
+      if (playable.length === 0) {
+        if (pendingDrawCount > 0) {
+          const penalty = pendingDrawCount;
+          pendingDrawCount = 0;
+          pendingDrawType = null;
+          dealCards(seatIdx, penalty);
+          playActionShockSound();
+          sayCpuQuote(seatIdx, 'draw');
+          setStatus(`${cpu.name} は累積ペナルティで ${penalty} 枚引きました！`);
+          advanceTurn(getNextSeat(seatIdx, 1));
+          return;
+        }
+
+        const drawn = drawFromPile();
+        if (drawn) {
+          cpu.hand.push(drawn);
+          if (cpu.hand.length > 1) {
+            cpu.unoDeclared = false;
+            cpu.unoForgot = false;
+          }
+          playDrawSound();
+          if (canPlayCard(drawn)) {
+            const color = drawn.color === 'wild' ? pickCpuColor(cpu) : drawn.color;
+            executePlayCard(seatIdx, drawn, color);
+            return;
+          }
+        }
+
+        sayCpuQuote(seatIdx, 'draw');
+        setStatus(`${cpu.name} は山札から1枚引いてパスしました。`);
+        advanceTurn(getNextSeat(seatIdx, 1));
+        return;
+      }
+
+      const chosenCard = chooseCpuCard(cpu, playable);
+      const chosenColor = chosenCard.color === 'wild' ? pickCpuColor(cpu) : chosenCard.color;
+      executePlayCard(seatIdx, chosenCard, chosenColor);
+    }
+
+    function chooseCpuCard(cpu, playable) {
+      if (difficulty === 'easy') {
+        return playable[Math.floor(Math.random() * playable.length)];
+      }
+
+      const nextPlayer = players[getNextSeat(cpu.id, 1)];
+
+      if (difficulty === 'hard') {
+        // 次プレイヤーの残り枚数が3枚以下なら妨害カードを最優先
+        if (nextPlayer.hand.length <= 3) {
+          const attack = playable.find(c => ['wild4', 'draw2', 'skip', 'reverse'].includes(c.type));
+          if (attack) return attack;
+        }
+        // 自分の手札に最も多い色を優先しつつ高得点カードを消化
+        const nonWild = playable.filter(c => c.color !== 'wild');
+        if (nonWild.length > 0) {
+          const counts = { red: 0, blue: 0, green: 0, yellow: 0 };
+          cpu.hand.forEach(c => { if (counts[c.color] !== undefined) counts[c.color]++; });
+          nonWild.sort((a, b) => {
+            const scoreA = counts[a.color] * 12 + a.points + (a.type !== 'number' ? 10 : 0);
+            const scoreB = counts[b.color] * 12 + b.points + (b.type !== 'number' ? 10 : 0);
+            return scoreB - scoreA;
+          });
+          return nonWild[0];
+        }
+        return playable[0];
+      }
+
+      // 中級
+      if (nextPlayer.hand.length <= 2) {
+        const attack = playable.find(c => ['wild4', 'draw2', 'skip', 'reverse'].includes(c.type));
+        if (attack) return attack;
+      }
+      const nonWild = playable.filter(c => c.color !== 'wild');
+      if (nonWild.length > 0) {
+        nonWild.sort((a, b) => b.points - a.points);
+        return nonWild[0];
+      }
+      return playable[0];
+    }
+
+    function pickCpuColor(cpu) {
+      if (difficulty === 'easy') {
+        return COLORS[Math.floor(Math.random() * COLORS.length)];
+      }
+      const counts = { red: 0, blue: 0, green: 0, yellow: 0 };
+      cpu.hand.forEach(c => { if (counts[c.color] !== undefined) counts[c.color]++; });
+      let best = 'red';
+      let max = -1;
+      for (const c of COLORS) {
+        if (counts[c] > max) {
+          max = counts[c];
+          best = c;
+        }
+      }
+      return best;
+    }
+
+    // =========================================================================
+    // UNO宣言（残り1枚時）＆CPU言い忘れ「指摘！」
+    // =========================================================================
+    function playerShoutUno() {
+      if (roundEnded) return;
+      const me = players[0];
+      if (me.hand.length === 1 && !me.unoDeclared) {
+        if (playerUnoTimer) {
+          clearTimeout(playerUnoTimer);
+          playerUnoTimer = null;
+        }
+        me.unoDeclared = true;
+        me.unoForgot = false;
+        playGrandUnoFanfare();
+        triggerCelebrationEffect();
+        showToast('🔥「UNO!!」宣言成功！！🔥');
+        renderAll();
+      }
+    }
+
+    function startPlayerUnoGraceTimer() {
+      if (playerUnoTimer) clearTimeout(playerUnoTimer);
+      const cfg = DIFFICULTY_CFG[difficulty];
+      playerUnoTimer = setTimeout(() => {
+        playerUnoTimer = null;
+        if (roundEnded) return;
+        const me = players[0];
+        if (me.hand.length === 1 && !me.unoDeclared && me.unoForgot) {
+          if (Math.random() < cfg.catchProb) {
+            const catcher = [1, 2, 3][Math.floor(Math.random() * 3)];
+            me.unoForgot = false;
+            dealCards(0, 2);
+            sortPlayerHand();
+            playActionShockSound();
+            showToast(`${players[catcher].name} にUNO言い忘れを指摘された！+2枚！`);
+            renderAll();
+          }
+        }
+      }, cfg.catchDelayMs);
+    }
+
+    function catchCpuUno(cpuSeatIdx) {
+      if (roundEnded) return;
+      const cpu = players[cpuSeatIdx];
+      if (!cpu || cpu.isHuman || cpu.hand.length !== 1 || !cpu.unoForgot) return;
+
+      cpu.unoForgot = false;
+      cpu.unoDeclared = false;
+      dealCards(cpuSeatIdx, 2);
+      playGrandUnoFanfare();
+      sayCpuQuote(cpuSeatIdx, 'caught');
+      showToast(`${cpu.name} のUNO言い忘れを指摘！ペナルティ +2枚！`);
+      renderAll();
+    }
+
+    // =========================================================================
+    // ラウンド決着＆スコア計算＆Xシェア
+    // =========================================================================
+    function finishRound(winnerSeatIdx) {
+      roundEnded = true;
+      isBusy = false;
+      if (turnTimer) clearTimeout(turnTimer);
+      if (playerUnoTimer) clearTimeout(playerUnoTimer);
+
+      const winner = players[winnerSeatIdx];
+      const isPlayerWin = winnerSeatIdx === 0;
+      playWinOrLoseSound(isPlayerWin);
+
+      let totalPoints = 0;
+      const rowsHtml = players.map(p => {
+        const remPts = p.hand.reduce((sum, c) => sum + c.points, 0);
+        if (p.id !== winnerSeatIdx) totalPoints += remPts;
+        const badgeText = p.id === winnerSeatIdx
+          ? '<strong style="color:#f7c600;">1位上がり！</strong>'
+          : `<span>残り ${p.hand.length}枚 (${remPts}点)</span>`;
+        return `<div class="score-row"><strong>${p.name}</strong>${badgeText}</div>`;
+      }).join('');
+
+      document.getElementById('resultBadge').textContent = isPlayerWin ? 'VICTORY!' : 'ROUND OVER';
+      document.getElementById('resultTitle').textContent = isPlayerWin ? 'あなたの勝利！🎉' : `${winner.name} の勝利！`;
+      document.getElementById('resultSub').textContent = `勝者獲得スコア：+${totalPoints} 点（難易度：${DIFFICULTY_CFG[difficulty].label}）`;
+      document.getElementById('resultScoreList').innerHTML = rowsHtml;
+
+      const shareMsg = isPlayerWin
+        ? `4人対戦UNO（CPU難易度：${DIFFICULTY_CFG[difficulty].label}）で見事1位上がり（+${totalPoints}点）を達成しました！🎉`
+        : `4人対戦UNO（CPU難易度：${DIFFICULTY_CFG[difficulty].label}）で白熱バトル！（勝者：${winner.name} / +${totalPoints}点）`;
+      const tweetText = `【UNO! 4-PLAYER CLASSIC】🟥🟦🟩🟨\n${shareMsg}\n#UNO #ウノ #カードゲーム\n`;
+      document.getElementById('shareXLink').href =
+        `https://twitter.com/intent/tweet?text=${encodeURIComponent(tweetText)}&url=${encodeURIComponent(window.location.href)}`;
+
+      renderAll();
+      openModal('resultModal');
+    }
+
+    // =========================================================================
+    // UI レンダリング
+    // =========================================================================
+    function createCardHtml(card, extraClasses = '', onClickAttr = '') {
+      const meta = COLOR_META[card.color] || COLOR_META.wild;
+      const cornerLabel = card.type === 'wild' ? 'W' : card.label;
+      return `
+        <div class="uno-card ${meta.bgClass} ${extraClasses}" ${onClickAttr}>
+          <span class="uno-corner tl font-uno">${cornerLabel}</span>
+          <div class="uno-card-oval">
+            <span class="uno-card-center font-uno ${meta.txtClass}">${card.label}</span>
+          </div>
+          <span class="uno-corner br font-uno">${cornerLabel}</span>
+        </div>
+      `;
+    }
+
+    function renderAll() {
+      // 1. 進行方向＆現在の色
+      const dirArrow = document.getElementById('dirArrow');
+      const dirText = document.getElementById('dirText');
+      if (direction === 1) {
+        dirArrow.textContent = '↻';
+        dirText.textContent = '時計回り';
+      } else {
+        dirArrow.textContent = '↺';
+        dirText.textContent = '反時計回り';
+      }
+
+      const cMeta = COLOR_META[currentColor] || COLOR_META.red;
+      document.getElementById('activeColorDot').style.background = cMeta.hex;
+      document.getElementById('activeColorText').textContent = cMeta.label;
+      document.getElementById('activeColorText').style.color = cMeta.hex === '#17171c' ? '#fff' : cMeta.hex;
+
+      // 2. 山札＆捨て札
+      document.getElementById('deckCountText').textContent = drawPile.length;
+      const deckCardEl = document.getElementById('drawDeckCard');
+      const canDrawNow = !roundEnded && !isBusy && currentTurn === 0 && !pendingWildCard && !drawnPlayableCard;
+      deckCardEl.classList.toggle('deck-playable', canDrawNow);
+
+      const penaltyBadge = document.getElementById('penaltyBadge');
+      if (pendingDrawCount > 0) {
+        penaltyBadge.textContent = `+${pendingDrawCount}`;
+        penaltyBadge.classList.remove('hidden');
+      } else {
+        penaltyBadge.classList.add('hidden');
+      }
+
+      const topDiscard = getTopDiscard();
+      document.getElementById('discardPileSlot').innerHTML = topDiscard ? createCardHtml(topDiscard) : '';
+
+      // 3. CPU 3人のパネル更新（残枚数特大バッジ＆ミニカードファン＆指摘ボタン）
+      for (let s = 1; s <= 3; s++) {
+        const cpu = players[s];
+        const seatEl = document.getElementById(`seat_${s}`);
+        seatEl.classList.toggle('turn-active', !roundEnded && currentTurn === s);
+
+        const count = cpu.hand.length;
+        const countEl = document.getElementById(`count_${s}`);
+        const unitEl = document.getElementById(`unit_${s}`);
+        const badgeEl = document.getElementById(`badge_${s}`);
+
+        countEl.textContent = count;
+        badgeEl.classList.remove('warn-low', 'danger-one');
+        if (count === 1) {
+          badgeEl.classList.add('danger-one');
+          unitEl.textContent = '枚！';
+        } else if (count <= 3) {
+          badgeEl.classList.add('warn-low');
+          unitEl.textContent = '枚';
+        } else {
+          unitEl.textContent = '枚';
+        }
+
+        // ミニカードファン
+        const fanEl = document.getElementById(`fan_${s}`);
+        const showMinis = Math.min(count, 10);
+        let fanHtml = '';
+        for (let i = 0; i < showMinis; i++) {
+          fanHtml += `<span class="mini-card-back"></span>`;
+        }
+        fanEl.innerHTML = fanHtml;
+
+        document.getElementById(`unoTag_${s}`).classList.toggle('hidden', !(count === 1 && cpu.unoDeclared));
+        document.getElementById(`catch_${s}`).classList.toggle('hidden', !(count === 1 && cpu.unoForgot && !roundEnded));
+      }
+
+      // 4. プレイヤー手札＆UNO!ボタン
+      const me = players[0];
+      document.getElementById('seat_0').classList.toggle('turn-active', !roundEnded && currentTurn === 0);
+      document.getElementById('playerCountText').textContent = me.hand.length;
+      document.getElementById('playerUnoDeclared').classList.toggle('hidden', !me.unoDeclared);
+
+      const canShout = !roundEnded && me.hand.length === 1 && !me.unoDeclared;
+      const unoBtn = document.getElementById('unoShoutBtn');
+      unoBtn.disabled = !canShout;
+      unoBtn.classList.toggle('urgent-active', canShout);
+      document.getElementById('unoUrgentHint').classList.toggle('hidden', !canShout);
+
+      document.getElementById('drawnChoiceBar').classList.toggle('hidden', !drawnPlayableCard);
+
+      const handRow = document.getElementById('playerHandRow');
+      const isMyActionTurn = !roundEnded && !isBusy && currentTurn === 0 && !pendingWildCard && !drawnPlayableCard;
+
+      // スマホ画面幅で手札枚数に応じてカードの重なり具合を自動調整（見切れ防止）
+      const cardCount = me.hand.length;
+      if (cardCount <= 6) {
+        handRow.style.setProperty('--card-overlap', '4px');
+      } else if (cardCount <= 9) {
+        handRow.style.setProperty('--card-overlap', '-10px');
+      } else {
+        handRow.style.setProperty('--card-overlap', '-18px');
+      }
+
+      handRow.innerHTML = me.hand.map(card => {
+        const playable = isMyActionTurn && canPlayCard(card);
+        const cls = isMyActionTurn
+          ? (playable ? 'hand-card-btn playable' : 'hand-card-btn unplayable')
+          : 'hand-card-btn';
+        return createCardHtml(card, cls, `onclick="handleHandCardClick('${card.id}')"`);
+      }).join('');
+    }
+
+    // =========================================================================
+    // ユーティリティ・演出・設定トグル
+    // =========================================================================
+    function setStatus(msg) {
+      document.getElementById('statusBanner').textContent = msg;
+    }
+
+    function sayCpuQuote(seatIdx, type) {
+      const p = players[seatIdx];
+      if (!p || p.isHuman || !p.quotes[type]) return;
+      const arr = p.quotes[type];
+      document.getElementById(`quote_${seatIdx}`).textContent = arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function showToast(text) {
+      const layer = document.getElementById('toastLayer');
+      layer.innerHTML = `<div class="toast-pill">${text}</div>`;
+      clearTimeout(layer._t);
+      layer._t = setTimeout(() => { layer.innerHTML = ''; }, 2400);
+    }
+
+    function triggerCelebrationEffect() {
+      const layer = document.getElementById('celebrationLayer');
+      layer.innerHTML = '<div class="flash-screen"></div>';
+      const colors = ['#e52521', '#0066b3', '#28a745', '#f7c600', '#ffffff'];
+      for (let i = 0; i < 30; i++) {
+        const bit = document.createElement('span');
+        bit.className = 'confetti-bit';
+        bit.style.left = `${Math.random() * 100}%`;
+        bit.style.top = '10%';
+        bit.style.backgroundColor = colors[i % colors.length];
+        bit.style.animationDelay = `${Math.random() * 0.25}s`;
+        layer.appendChild(bit);
+      }
+      setTimeout(() => { layer.innerHTML = ''; }, 1650);
+    }
+
+    function setDifficulty(level) {
+      if (!DIFFICULTY_CFG[level]) return;
+      difficulty = level;
+      ['easy', 'normal', 'hard'].forEach(k => {
+        document.getElementById(`diff_${k}`).classList.toggle('active', k === level);
+      });
+      showToast(`CPU難易度を【${DIFFICULTY_CFG[level].label}】に設定しました`);
+    }
+
+    function toggleStacking() {
+      stackingEnabled = !stackingEnabled;
+      const btn = document.getElementById('stackBtn');
+      btn.classList.toggle('stack-on', stackingEnabled);
+      document.getElementById('stackText').textContent = stackingEnabled ? 'ON' : 'OFF';
+      showToast(`ドロー累積ルールを ${stackingEnabled ? 'ON' : 'OFF'} にしました`);
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('soundText').textContent = soundEnabled ? 'ON' : 'OFF';
+      if (soundEnabled) playCardPlaySound();
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.remove('hidden');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    window.addEventListener('DOMContentLoaded', startNewGame);
+  </script>
+</body>
+</html>
